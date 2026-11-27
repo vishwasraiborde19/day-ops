@@ -1,0 +1,608 @@
+openapi: 3.0.3
+info:
+  title: day-ops API
+  version: 0.1.0
+  description: |
+    REST contract between ui-web and the backend. The UI's TypeScript types are generated from this file
+    (`npm run gen:api` in ui-web). Errors use RFC 7807 problem responses.
+
+    Safe retries: any POST may carry an `Idempotency-Key` header. Repeating the same key (same user, same path)
+    returns the first successful response again (with `Idempotent-Replay: true`) instead of running the action twice.
+servers:
+  - url: /api/v1
+
+security:
+  - bearer: []
+
+paths:
+  /auth/register:
+    post:
+      tags: [auth]
+      security: []
+      summary: Create an adult account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /auth/login:
+    post:
+      tags: [auth]
+      security: []
+      summary: Log in with username and password (a child uses their PIN as the password)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /features:
+    get:
+      tags: [config]
+      security: []
+      summary: Which features are switched on
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Features' }
+  /me:
+    get:
+      tags: [auth]
+      summary: The signed-in user
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+  /children:
+    get:
+      tags: [auth]
+      summary: Child profiles of the signed-in adult
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/User' } } } } }
+    post:
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      tags: [auth]
+      summary: Create a child profile (adult only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateChildRequest' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+
+  /categories:
+    get:
+      tags: [planning]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Category' } } } } }
+    post:
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      tags: [planning]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryRequest' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Category' } } } }
+        '409': { $ref: '#/components/responses/Problem' }
+  /categories/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [planning]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Category' } } } }
+    delete:
+      tags: [planning]
+      summary: Delete a category; 409 if it still has tasks unless deleteTasks=true
+      parameters:
+        - { name: deleteTasks, in: query, required: false, schema: { type: boolean, default: false } }
+      responses:
+        '204': { description: Deleted }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /tasks:
+    get:
+      tags: [planning]
+      parameters:
+        - { name: categoryId, in: query, required: false, schema: { type: string } }
+        - { name: status, in: query, required: false, schema: { $ref: '#/components/schemas/TaskStatus' } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Task' } } } } }
+    post:
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      tags: [planning]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskRequest' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+  /tasks/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [planning]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+        '404': { $ref: '#/components/responses/Problem' }
+    put:
+      tags: [planning]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+    delete:
+      tags: [planning]
+      responses:
+        '204': { description: Deleted }
+  /tasks/{id}/complete:
+    post:
+      tags: [planning]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+  /tasks/{id}/steps:
+    post:
+      tags: [planning]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AddStepsRequest' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+  /tasks/{id}/steps/reorder:
+    post:
+      tags: [planning]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReorderRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+  /tasks/{id}/steps/{stepId}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: stepId, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [planning]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StepRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+    delete:
+      tags: [planning]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+  /tasks/{id}/steps/{stepId}/complete:
+    post:
+      tags: [planning]
+      summary: Safe to repeat; completing a finished step changes nothing
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: stepId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+  /tasks/{id}/step-drafts:
+    post:
+      tags: [curation]
+      summary: Suggest steps (AI, cached plan or template). Saves nothing.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Drafts' } } } }
+  /tasks/{id}/step-drafts/accept:
+    post:
+      tags: [curation]
+      summary: Save the steps the user chose (after any edits)
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AcceptDraftsRequest' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+
+  /today:
+    get:
+      tags: [planner]
+      parameters:
+        - { name: minutes, in: query, required: false, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/TodayItem' } } } } }
+
+  /circles:
+    get:
+      tags: [social]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Circle' } } } } }
+    post:
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      tags: [social]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CircleRequest' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Circle' } } } }
+  /circles/{id}/members:
+    post:
+      tags: [social]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AddChildToCircleRequest' }
+      summary: A parent adds their own child profile to the circle. Adults are invited instead.
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Circle' } } } }
+  /circles/{id}/invitations:
+    post:
+      tags: [social]
+      summary: Invite an adult (parent only). They join when they accept.
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InviteRequest' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Invitation' } } } }
+        '409': { $ref: '#/components/responses/Problem' }
+  /invitations:
+    get:
+      tags: [social]
+      summary: Invitations waiting for my answer
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Invitation' } } } } }
+  /invitations/{id}/accept:
+    post:
+      tags: [social]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Joined, content: { application/json: { schema: { $ref: '#/components/schemas/Circle' } } } }
+        '404': { $ref: '#/components/responses/Problem' }
+  /invitations/{id}/decline:
+    post:
+      tags: [social]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Declined }
+        '404': { $ref: '#/components/responses/Problem' }
+  /circles/{id}/members/{userId}:
+    delete:
+      tags: [social]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Circle' } } } }
+  /tasks/{id}/privacy:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [social]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Privacy' } } } }
+    put:
+      tags: [social]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrivacyRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Privacy' } } } }
+
+  /timeline:
+    get:
+      tags: [timeline]
+      summary: Combined view of the viewer's and their circle members' goals, privacy applied server-side
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Timeline' } } } }
+
+components:
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Any unique string per user action. Retrying with the same key never creates a duplicate.
+      schema: { type: string, maxLength: 100 }
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Problem:
+      description: Error (RFC 7807)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Problem:
+      type: object
+      properties:
+        status: { type: integer }
+        title: { type: string }
+        detail: { type: string }
+    Features:
+      type: object
+      additionalProperties: { type: boolean }
+    RegisterRequest:
+      type: object
+      required: [username, password, displayName]
+      properties:
+        username: { type: string, maxLength: 30 }
+        password: { type: string, minLength: 8, maxLength: 100 }
+        displayName: { type: string, maxLength: 60 }
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string }
+        password: { type: string }
+    CreateChildRequest:
+      type: object
+      required: [displayName, username, pin]
+      properties:
+        displayName: { type: string, maxLength: 60 }
+        username: { type: string, maxLength: 30 }
+        pin: { type: string, description: 4 to 6 digits }
+    User:
+      type: object
+      required: [id, username, displayName, type]
+      properties:
+        id: { type: string }
+        username: { type: string }
+        displayName: { type: string }
+        type: { type: string, enum: [ADULT, CHILD] }
+        guardianId: { type: string, nullable: true }
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token: { type: string }
+        user: { $ref: '#/components/schemas/User' }
+    CategoryRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 60 }
+    Category:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+    TaskStatus:
+      type: string
+      enum: [NOT_STARTED, IN_PROGRESS, DONE]
+    TaskRequest:
+      type: object
+      required: [categoryId, title]
+      properties:
+        categoryId: { type: string }
+        title: { type: string, maxLength: 120 }
+        description: { type: string, maxLength: 1000, nullable: true }
+        startDate: { type: string, format: date, nullable: true }
+        targetDate: { type: string, format: date, nullable: true }
+        estimateMinutes: { type: integer, minimum: 1, maximum: 1440, nullable: true }
+    StepRequest:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, maxLength: 120 }
+        estimateMinutes: { type: integer, minimum: 1, maximum: 1440, nullable: true }
+    AddStepsRequest:
+      type: object
+      required: [steps]
+      properties:
+        steps: { type: array, minItems: 1, items: { $ref: '#/components/schemas/StepRequest' } }
+    ReorderRequest:
+      type: object
+      required: [stepIds]
+      properties:
+        stepIds: { type: array, items: { type: string } }
+    Step:
+      type: object
+      required: [id, title, done]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        estimateMinutes: { type: integer, nullable: true }
+        done: { type: boolean }
+    Task:
+      type: object
+      required: [id, categoryId, title, status, progress, steps]
+      properties:
+        id: { type: string }
+        categoryId: { type: string }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        startDate: { type: string, format: date }
+        targetDate: { type: string, format: date, nullable: true }
+        estimateMinutes: { type: integer, nullable: true }
+        status: { $ref: '#/components/schemas/TaskStatus' }
+        progress: { type: number, minimum: 0, maximum: 1 }
+        steps: { type: array, items: { $ref: '#/components/schemas/Step' } }
+    DraftStep:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, maxLength: 120 }
+        estimateMinutes: { type: integer, nullable: true }
+    Drafts:
+      type: object
+      required: [source, drafts]
+      properties:
+        source: { type: string, enum: [AI, CACHE, TEMPLATE] }
+        drafts: { type: array, items: { $ref: '#/components/schemas/DraftStep' } }
+        notice: { type: string, nullable: true }
+    AcceptDraftsRequest:
+      type: object
+      required: [steps]
+      properties:
+        steps: { type: array, minItems: 1, items: { $ref: '#/components/schemas/DraftStep' } }
+    TodayItem:
+      type: object
+      required: [taskId, taskTitle, categoryId, categoryName, stepId, stepTitle]
+      properties:
+        taskId: { type: string }
+        taskTitle: { type: string }
+        categoryId: { type: string }
+        categoryName: { type: string }
+        stepId: { type: string }
+        stepTitle: { type: string }
+        estimateMinutes: { type: integer, nullable: true }
+    CircleRole:
+      type: string
+      enum: [PARENT, CHILD, FRIEND]
+    CircleRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 60 }
+    AddChildToCircleRequest:
+      type: object
+      required: [username]
+      properties:
+        username: { type: string }
+    InviteRequest:
+      type: object
+      required: [username, role]
+      properties:
+        username: { type: string }
+        role: { $ref: '#/components/schemas/CircleRole' }
+    Invitation:
+      type: object
+      required: [id, circleId, circleName, inviterName, role, status]
+      properties:
+        id: { type: string }
+        circleId: { type: string }
+        circleName: { type: string }
+        inviterName: { type: string }
+        role: { $ref: '#/components/schemas/CircleRole' }
+        status: { type: string, enum: [PENDING, ACCEPTED, DECLINED] }
+    Member:
+      type: object
+      required: [userId, username, displayName, role]
+      properties:
+        userId: { type: string }
+        username: { type: string }
+        displayName: { type: string }
+        role: { $ref: '#/components/schemas/CircleRole' }
+    Circle:
+      type: object
+      required: [id, name, members]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        members: { type: array, items: { $ref: '#/components/schemas/Member' } }
+    ShareMode:
+      type: string
+      enum: [PRIVATE, SHARED_ALL, SELECTED]
+    PrivateAppearance:
+      type: string
+      enum: [STATUS_ONLY, HIDDEN]
+    PrivacyRequest:
+      type: object
+      required: [mode]
+      properties:
+        mode: { $ref: '#/components/schemas/ShareMode' }
+        allowedUserIds: { type: array, items: { type: string }, nullable: true }
+        appearance: { $ref: '#/components/schemas/PrivateAppearance' }
+    Privacy:
+      type: object
+      required: [taskId, mode, appearance]
+      properties:
+        taskId: { type: string }
+        mode: { $ref: '#/components/schemas/ShareMode' }
+        allowedUserIds: { type: array, items: { type: string } }
+        appearance: { $ref: '#/components/schemas/PrivateAppearance' }
+    GoalStatus:
+      type: string
+      enum: [ON_TRACK, AT_RISK, BEHIND, DONE]
+    TimelineStep:
+      type: object
+      required: [id, title, done]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        done: { type: boolean }
+    TimelineGoal:
+      type: object
+      required: [taskId, title, startDate, actualProgress, status, statusLabel, visibility, steps]
+      properties:
+        taskId: { type: string }
+        title: { type: string, description: '"Private goal" when visibility is STATUS_ONLY' }
+        categoryName: { type: string, nullable: true }
+        startDate: { type: string, format: date }
+        targetDate: { type: string, format: date, nullable: true }
+        plannedProgress: { type: number, nullable: true, description: Share of the schedule elapsed (0..1); null without a target date }
+        actualProgress: { type: number }
+        status: { $ref: '#/components/schemas/GoalStatus' }
+        statusLabel: { type: string }
+        visibility: { type: string, enum: [FULL, STATUS_ONLY] }
+        steps: { type: array, items: { $ref: '#/components/schemas/TimelineStep' } }
+    TimelineLane:
+      type: object
+      required: [userId, displayName, self, goals]
+      properties:
+        userId: { type: string }
+        displayName: { type: string }
+        role: { $ref: '#/components/schemas/CircleRole' }
+        self: { type: boolean }
+        goals: { type: array, items: { $ref: '#/components/schemas/TimelineGoal' } }
+    Timeline:
+      type: object
+      required: [today, from, to, lanes]
+      properties:
+        today: { type: string, format: date }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        lanes: { type: array, items: { $ref: '#/components/schemas/TimelineLane' } }

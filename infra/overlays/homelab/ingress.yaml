@@ -1,0 +1,17 @@
+# Change the host to the name you use at home. Assumes an ingress controller (e.g. ingress-nginx or Traefik).
+# Everything, including /api, goes to the UI service; its nginx forwards /api to the backend.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dayops
+spec:
+  rules:
+    - host: dayops.home.lan
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: dayops-ui
+                port: { number: 80 }

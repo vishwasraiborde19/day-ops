@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: day-ops
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: 8080
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+# ---- day-ops behaviour. Every feature can be switched off here (or by environment variable,
+# ---- e.g. DAYOPS_SOCIAL_ENABLED=false) without any code change.
+dayops:
+  ai:
+    enabled: true
+    provider: stub          # only "stub" ships today
+    timeout: 3s
+    max-attempts: 3
+    retry-wait: 200ms
+    simulate-outage: false  # make the stub fail, to see the retry + fallback behaviour
+  social:
+    enabled: true
+    default-share-mode: SHARED_ALL   # PRIVATE | SHARED_ALL | SELECTED
+  timeline:
+    enabled: true
+    on-track-tolerance: 0.10         # gap between planned and actual progress still counted as on track
+    at-risk-tolerance: 0.30          # beyond this the goal is "behind"
+  idempotency:
+    enabled: true
+    ttl: PT24H                       # how long a retried create is answered from memory
+  planner:
+    max-steps: 3
+    default-step-minutes: 15
+  seed:
+    enabled: false                   # demo data; switched on by the "demo" profile
+  security:
+    # Set a real secret (32+ bytes) outside local development: DAYOPS_SECURITY_JWT_SECRET
+    token-ttl: PT12H

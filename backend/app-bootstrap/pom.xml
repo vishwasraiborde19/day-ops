@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent><groupId>com.dayops</groupId><artifactId>dayops-backend</artifactId><version>0.1.0-SNAPSHOT</version></parent>
+    <artifactId>app-bootstrap</artifactId>
+    <name>app-bootstrap</name>
+    <description>Composition root: wires modules together and exposes the REST API.</description>
+
+    <dependencies>
+        <dependency><groupId>com.dayops</groupId><artifactId>day-ops-model</artifactId></dependency>
+        <dependency><groupId>com.dayops</groupId><artifactId>shared-kernel</artifactId></dependency>
+        <dependency><groupId>com.dayops</groupId><artifactId>identity</artifactId></dependency>
+        <dependency><groupId>com.dayops</groupId><artifactId>planning</artifactId></dependency>
+        <dependency><groupId>com.dayops</groupId><artifactId>ai-agent</artifactId></dependency>
+        <dependency><groupId>com.dayops</groupId><artifactId>plan-curation</artifactId></dependency>
+        <dependency><groupId>com.dayops</groupId><artifactId>social</artifactId></dependency>
+        <dependency><groupId>com.dayops</groupId><artifactId>timeline</artifactId></dependency>
+        <dependency><groupId>com.dayops</groupId><artifactId>persistence-inmemory</artifactId></dependency>
+
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-oauth2-resource-server</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
+
+        <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
+        <dependency><groupId>com.tngtech.archunit</groupId><artifactId>archunit-junit5</artifactId><scope>test</scope></dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

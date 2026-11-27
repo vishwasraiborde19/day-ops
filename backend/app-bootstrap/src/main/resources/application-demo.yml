@@ -1,0 +1,5 @@
+# Run with: --spring.profiles.active=demo
+# Loads a demo family so the timeline has something to show.
+dayops:
+  seed:
+    enabled: true

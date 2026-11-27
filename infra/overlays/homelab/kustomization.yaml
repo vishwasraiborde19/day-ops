@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: day-ops
+resources:
+  - namespace.yaml
+  - ../../base
+  - ingress.yaml
+# Point these at wherever your cluster pulls images from (a local registry, or images loaded into the nodes).
+images:
+  - name: dayops-backend
+    newName: dayops-backend
+    newTag: "0.1.0"
+  - name: dayops-ui
+    newName: dayops-ui
+    newTag: "0.1.0"

@@ -1,0 +1,24 @@
+# Behaviour is changed here, not in code. Spring maps DAYOPS_AI_ENABLED to dayops.ai.enabled, and so on.
+# Edit a value, apply, and restart the backend: no rebuild needed.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dayops-config
+data:
+  # feature toggles
+  DAYOPS_AI_ENABLED: "true"
+  DAYOPS_SOCIAL_ENABLED: "true"
+  DAYOPS_TIMELINE_ENABLED: "true"
+  # AI behaviour (the stub provider is the only one that ships today)
+  DAYOPS_AI_PROVIDER: "stub"
+  DAYOPS_AI_TIMEOUT: "3s"
+  DAYOPS_AI_MAX_ATTEMPTS: "3"
+  DAYOPS_AI_SIMULATE_OUTAGE: "false"
+  # timeline status thresholds
+  DAYOPS_TIMELINE_ON_TRACK_TOLERANCE: "0.10"
+  DAYOPS_TIMELINE_AT_RISK_TOLERANCE: "0.30"
+  # planner tuning
+  DAYOPS_PLANNER_MAX_STEPS: "3"
+  DAYOPS_SOCIAL_DEFAULT_SHARE_MODE: "SHARED_ALL"
+  # demo family (alex / sam / mia). Leave off for real use.
+  DAYOPS_SEED_ENABLED: "false"

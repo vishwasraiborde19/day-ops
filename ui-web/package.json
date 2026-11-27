@@ -1,0 +1,24 @@
+{
+  "name": "day-ops-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "gen:api": "openapi-typescript ../api-contract/openapi.yaml -o src/api/schema.d.ts"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "openapi-typescript": "^7.4.4",
+    "typescript": "~5.6.3",
+    "vite": "^6.0.1",
+    "vite-plugin-pwa": "^0.21.0",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "preact": "^11.2.0"
+  }
+}

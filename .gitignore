@@ -1,0 +1,14 @@
+# build output
+target/
+dist/
+node_modules/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# local-only
+*.log
+.env
+.env.*
