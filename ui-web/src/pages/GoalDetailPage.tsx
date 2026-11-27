@@ -25,7 +25,7 @@ export default function GoalDetailPage() {
       const result = await action();
       if (result) setTask(result);
       if (celebrate) {
-        show("Great job! ⭐");
+        show("Goal updated.");
       }
     });
   }
@@ -71,7 +71,7 @@ export default function GoalDetailPage() {
       <Link to="/goals">← All goals</Link>
       <div className="row-between">
         <h1>{task.title}</h1>
-        {done && <span className="badge status-done">🏆 Finished</span>}
+        {done && <span className="badge status-done">Finished</span>}
       </div>
       <ProgressBar value={task.progress} label="Goal progress" />
       <p className="muted">
@@ -142,7 +142,7 @@ export default function GoalDetailPage() {
       <div className="row-actions">
         {!done && (
           <button className="btn btn-primary" onClick={() => run(() => api.completeTask(task.id), true)}>
-            🏆 I finished this goal
+            Mark goal as finished
           </button>
         )}
         <button className="btn btn-danger" onClick={removeGoal}>
@@ -198,7 +198,7 @@ function DraftPanel({ task, onAccepted, aiEnabled }: { task: Task; onAccepted: (
   return (
     <div className="card stack">
       <div className="row-between">
-        <h2>{aiEnabled ? "✨ Suggest steps" : "Starter steps"}</h2>
+        <h2>{aiEnabled ? "Suggest steps" : "Starter steps"}</h2>
         {!drafts && (
           <button className="btn" onClick={suggest} disabled={busy}>
             {busy ? "Thinking…" : aiEnabled ? "Help me plan" : "Show a template"}

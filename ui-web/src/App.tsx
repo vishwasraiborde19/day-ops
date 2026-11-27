@@ -2,6 +2,7 @@ import { useEffect } from "preact/hooks";
 import { NavLink, matchPath, navigate, usePath } from "./router";
 import { OfflineBanner } from "./components";
 import { useAuth, useFeatures, useTheme } from "./context";
+import { Icon } from "./icons";
 import FamilyPage from "./pages/FamilyPage";
 import GoalDetailPage from "./pages/GoalDetailPage";
 import GoalsPage from "./pages/GoalsPage";
@@ -43,45 +44,56 @@ function Shell() {
 
   return (
     <div className="shell">
-      <header className="topbar">
+      <aside className="sidebar">
         <div className="brand" aria-label="day-ops">
-          <span aria-hidden="true">✔️</span> day-ops
+          <span className="brand-mark" aria-hidden="true" />
+          day-ops
         </div>
-        <div className="topbar-actions">
-          <button className="btn btn-ghost" onClick={toggle} aria-label="Switch between playful and calm look">
-            {theme === "playful" ? "🎈" : "🌿"}
+
+        <nav className="nav" aria-label="Main">
+          <NavLink to="/" end>
+            <Icon name="today" />
+            <span>Today</span>
+          </NavLink>
+          <NavLink to="/goals">
+            <Icon name="goals" />
+            <span>Goals</span>
+          </NavLink>
+          {features.timeline && (
+            <NavLink to="/timeline">
+              <Icon name="timeline" />
+              <span>Timeline</span>
+            </NavLink>
+          )}
+          {features.social && (
+            <NavLink to="/family">
+              <Icon name="family" />
+              <span>Family</span>
+            </NavLink>
+          )}
+        </nav>
+
+        <div className="sidebar-foot">
+          <span className="who">{user?.displayName}</span>
+          <button
+            className="btn-icon"
+            onClick={toggle}
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          >
+            <Icon name={theme === "dark" ? "sun" : "moon"} />
           </button>
-          <span className="muted who">{user?.displayName}</span>
-          <button className="btn btn-ghost" onClick={signOut}>
-            Log out
+          <button className="btn-icon" onClick={signOut} aria-label="Log out">
+            <Icon name="logout" />
           </button>
         </div>
-      </header>
+      </aside>
 
-      <OfflineBanner />
-
-      <main className="content">
-        <Page />
-      </main>
-
-      <nav className="tabs" aria-label="Main">
-        <NavLink to="/" end>
-          <span aria-hidden="true">📅</span> Today
-        </NavLink>
-        <NavLink to="/goals">
-          <span aria-hidden="true">🎯</span> Goals
-        </NavLink>
-        {features.timeline && (
-          <NavLink to="/timeline">
-            <span aria-hidden="true">🗺️</span> Timeline
-          </NavLink>
-        )}
-        {features.social && (
-          <NavLink to="/family">
-            <span aria-hidden="true">👨‍👩‍👧</span> Family
-          </NavLink>
-        )}
-      </nav>
+      <div className="main">
+        <OfflineBanner />
+        <main className="content">
+          <Page />
+        </main>
+      </div>
     </div>
   );
 }

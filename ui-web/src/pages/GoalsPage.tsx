@@ -145,9 +145,6 @@ export default function GoalsPage() {
 
       {noCategories && (
         <div className="card empty">
-          <div className="empty-icon" aria-hidden="true">
-            🌱
-          </div>
           <p>Start by creating a category above (like “Learning”). Then you can add goals to it.</p>
         </div>
       )}
@@ -166,7 +163,7 @@ export default function GoalsPage() {
               <p className="muted">
                 {percent(task.progress)} done · {task.steps.length} step{task.steps.length === 1 ? "" : "s"}
                 {task.targetDate ? ` · by ${task.targetDate}` : ""}
-                {task.status === "DONE" ? " · 🏆 finished" : ""}
+                {task.status === "DONE" ? " · finished" : ""}
               </p>
             </Link>
           </li>

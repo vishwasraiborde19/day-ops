@@ -88,7 +88,7 @@ export function useFeatures(): Features {
 
 // ---------------------------------------------------------------- theme
 
-export type Theme = "playful" | "calm";
+export type Theme = "light" | "dark";
 const THEME_KEY = "dayops.theme";
 
 interface ThemeState {
@@ -96,27 +96,30 @@ interface ThemeState {
   toggle: () => void;
 }
 
-const ThemeContext = createContext<ThemeState>({ theme: "playful", toggle: () => undefined });
+const ThemeContext = createContext<ThemeState>({ theme: "light", toggle: () => undefined });
+
+function systemTheme(): Theme {
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
 
 export function ThemeProvider({ children }: { children: ComponentChildren }) {
-  const { user } = useAuth();
   const [saved, setSaved] = useState<Theme | null>(() => {
     try {
       const value = localStorage.getItem(THEME_KEY);
-      return value === "calm" || value === "playful" ? value : null;
+      return value === "light" || value === "dark" ? value : null;
     } catch {
       return null;
     }
   });
-  // Kids default to the playful look, adults to the calmer one, until they choose.
-  const theme: Theme = saved ?? (user?.type === "ADULT" ? "calm" : "playful");
+  // Follow the device until the person picks one.
+  const theme: Theme = saved ?? systemTheme();
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
   const toggle = useCallback(() => {
-    const next: Theme = theme === "playful" ? "calm" : "playful";
+    const next: Theme = theme === "light" ? "dark" : "light";
     setSaved(next);
     try {
       localStorage.setItem(THEME_KEY, next);

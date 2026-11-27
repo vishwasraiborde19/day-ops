@@ -2,6 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { pendingChanges, subscribeCached, subscribeSynced, syncOffline } from "./api/client";
 import type { GoalStatus } from "./api/types";
+import { Icon } from "./icons";
 import { STATUS_CLASS, STATUS_ICON, percent } from "./lib/status";
 
 export function ErrorBanner({ message }: { message: string | null | undefined }) {
@@ -47,7 +48,7 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
 export function StatusBadge({ status, label }: { status: GoalStatus; label: string }) {
   return (
     <span className={`badge ${STATUS_CLASS[status]}`}>
-      <span aria-hidden="true">{STATUS_ICON[status]}</span> {label}
+      <Icon name={STATUS_ICON[status]} size={14} /> {label}
     </span>
   );
 }

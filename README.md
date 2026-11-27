@@ -91,7 +91,7 @@ have **not** been built or applied yet.
 Built and verified (backend tests, ArchUnit rules, contract test and UI build all pass): login (adult + kid PIN),
 categories / tasks / steps, AI-drafted steps with approval and fallback, Today view, circles and roles,
 invite-and-accept, per-goal privacy, the family timeline (chart on wide screens, cards on phones, zoom and filters),
-safe retries via `Idempotency-Key`, OpenAPI contract test, feature toggles, themes (playful and calm), PWA shell
+safe retries via `Idempotency-Key`, OpenAPI contract test, feature toggles, light and dark themes, PWA shell
 with offline reads.
 
 Deliberately removed: gamification (XP, levels, streaks, companion), notifications (inbox, reminders, preferences)

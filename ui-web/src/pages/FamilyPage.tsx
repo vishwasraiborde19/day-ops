@@ -48,9 +48,6 @@ export default function FamilyPage() {
 
       {circles.data && circles.data.length === 0 && (
         <div className="card empty">
-          <div className="empty-icon" aria-hidden="true">
-            🏡
-          </div>
           <p>{isAdult ? "Create a circle to start, or add a child profile above." : "A parent can add you to a circle."}</p>
         </div>
       )}
@@ -178,7 +175,7 @@ function Invitations({ onAnswered, onError }: { onAnswered: () => void; onError:
         {invitations.data.map((invitation) => (
           <li key={invitation.id}>
             <span className="avatar" aria-hidden="true">
-              💌
+              {invitation.inviterName.charAt(0).toUpperCase()}
             </span>
             <span>
               <strong>{invitation.inviterName}</strong> invited you to <strong>{invitation.circleName}</strong>

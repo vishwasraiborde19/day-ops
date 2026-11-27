@@ -37,10 +37,10 @@ export default function TodayPage() {
     try {
       if ((await api.completeStepOrQueue(taskId, stepId)) === "queued") {
         setQueued((q) => [...q, stepId]);
-        show("Saved on this device. It will be sent when you're back online. ⭐");
+        show("Saved on this device. It will be sent when you're back online.");
         return;
       }
-      show("Nice work! ⭐");
+      show("Done. Nice work.");
       today.reload();
     } catch (e) {
       setError(messageOf(e));
@@ -72,9 +72,6 @@ export default function TodayPage() {
 
       {today.data && today.data.filter((item) => !queued.includes(item.stepId)).length === 0 && (
         <div className="card empty">
-          <div className="empty-icon" aria-hidden="true">
-            🎉
-          </div>
           <p>
             Nothing to do right now. <Link to="/goals">Add a goal</Link> or add steps to one you have.
           </p>
@@ -98,7 +95,7 @@ export default function TodayPage() {
               onClick={() => finish(item.taskId, item.stepId)}
               aria-label={`Mark done: ${item.stepTitle}`}
             >
-              ✓ Done
+              Done
             </button>
           </li>
         ))}

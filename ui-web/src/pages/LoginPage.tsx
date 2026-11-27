@@ -30,11 +30,11 @@ export default function LoginPage() {
   return (
     <div className="login">
       <div className="card login-card">
-        <div className="login-mascot" aria-hidden="true">
-          🐣
+        <div className="brand login-brand">
+          <span className="brand-mark" aria-hidden="true" />
+          day-ops
         </div>
-        <h1>day-ops</h1>
-        <p className="muted">Plan your goals, together.</p>
+        <h1>Plan your goals, together.</h1>
 
         <div className="segmented" role="tablist" aria-label="Log in or sign up">
           <button role="tab" aria-selected={mode === "login"} onClick={() => setMode("login")} type="button">
@@ -75,7 +75,7 @@ export default function LoginPage() {
           </label>
           <ErrorBanner message={error} />
           <button className="btn btn-primary" disabled={busy}>
-            {busy ? "One moment…" : mode === "login" ? "Let's go!" : "Create my account"}
+            {busy ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
           </button>
         </form>
       </div>

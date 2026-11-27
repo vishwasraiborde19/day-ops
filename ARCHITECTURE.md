@@ -185,7 +185,8 @@ src/
 ├── main.tsx          mounts the app inside the providers
 ├── App.tsx           shell (top bar, tabs) and page selection
 ├── router.tsx        ~60-line History-API router: Link, NavLink, usePath, matchPath
-├── context.tsx       auth, feature toggles, theme
+├── icons.tsx         small line-icon set (nav and goal status)
+├── context.tsx       auth, feature toggles, theme (light / dark)
 ├── components.tsx    banners, progress bar, status badge, toast, offline banner
 ├── pages/            Today, Goals, GoalDetail, Timeline, Family, Login
 ├── lib/              timeline geometry (pure, unit tested), status labels, useLoad
@@ -193,7 +194,7 @@ src/
 │   ├── schema.d.ts   generated from the OpenAPI spec (`npm run gen:api`)
 │   ├── client.ts     typed REST client
 │   └── offline.ts    saved reads and a queue of steps ticked off while offline
-└── styles.css        two themes (playful, calm) via CSS variables
+└── styles.css        light and dark themes via CSS variables
 ```
 
 - **Preact + Vite**, delivered as a PWA. The service worker caches the app shell but never `/api`.
@@ -203,7 +204,7 @@ src/
   sent when the connection returns.
 - **Timeline**: a lane chart on wide screens, cards on phones, with zoom (week / month / quarter) and filters.
   Status always shows an icon and a label, never colour alone.
-- **Themes**: playful (default for kids) and calm, switched with `<html data-theme>`.
+- **Layout and themes**: a sidebar on wide screens, a top bar plus bottom tabs on phones. Light and dark themes follow the device until chosen, switched with `<html data-theme>`.
 - Hosting: a separate nginx container serves the static files and forwards `/api` to the backend, so the UI needs no
   CORS configuration or backend address.
 

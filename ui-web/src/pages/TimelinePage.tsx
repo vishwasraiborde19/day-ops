@@ -3,6 +3,7 @@ import { Link } from "../router";
 import { api } from "../api/client";
 import type { GoalStatus, TimelineGoal, TimelineLane } from "../api/types";
 import { ErrorBanner, Loading, ProgressBar, StatusBadge } from "../components";
+import { Icon } from "../icons";
 import { STATUS_CLASS, STATUS_ICON, percent } from "../lib/status";
 import { axisTicks, barGeometry, formatShort, parseDate, positionPct, windowFor, type Zoom } from "../lib/timeline";
 import { useLoad } from "../lib/useLoad";
@@ -175,7 +176,7 @@ export default function TimelinePage() {
                           />
                         )}
                         <span className="bar-text">
-                          <span aria-hidden="true">{STATUS_ICON[goal.status]}</span> {goal.title}
+                          <Icon name={STATUS_ICON[goal.status]} size={14} /> {goal.title}
                         </span>
                       </button>
                     );
@@ -231,7 +232,7 @@ function Legend() {
       {STATUSES.map((s) => (
         <li key={s.value}>
           <span className={`badge ${STATUS_CLASS[s.value]}`}>
-            <span aria-hidden="true">{STATUS_ICON[s.value]}</span> {s.label}
+            <Icon name={STATUS_ICON[s.value]} size={14} /> {s.label}
           </span>
         </li>
       ))}

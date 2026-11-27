@@ -13,8 +13,8 @@ export default defineConfig({
         name: "day-ops",
         short_name: "day-ops",
         description: "Plan your goals, together.",
-        theme_color: "#6c5ce7",
-        background_color: "#fff8ee",
+        theme_color: "#2554d4",
+        background_color: "#fafaf8",
         display: "standalone",
         start_url: "/",
         icons: [
