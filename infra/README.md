@@ -8,7 +8,7 @@ Docker images have not been built yet, so expect to adjust things on the first r
 From the `day-ops/` folder:
 
 ```powershell
-docker build -t dayops-backend:0.1.0 backend
+docker build -f day-ops-app/Dockerfile -t dayops-backend:0.1.0 .
 docker build -t dayops-ui:0.1.0 ui-web
 ```
 

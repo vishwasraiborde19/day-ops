@@ -31,6 +31,8 @@
 
 ### Proposed projects
 
+> **Superseded for the backend (2026-11-29):** the backend is now a parent pom with one Maven module per *layer* (`day-ops-model`, `day-ops-dao`, `day-ops-ai`, `day-ops-service`, `day-ops-web`, `day-ops-app`), not one project per feature. The features below are areas inside the service layer. See `ARCHITECTURE.md` section 2. The table is kept as the original intent.
+
 | Project | Responsibility | Depends on |
 |---|---|---|
 | `shared-kernel` | Ids, error types, event base types. Kept minimal. | nothing |
@@ -45,7 +47,7 @@
 | `persistence-inmemory` | In-memory implementations of the repository interfaces (MVP). | module repository interfaces |
 | `persistence-rdbms` | Relational implementations, added after the MVP; replaces in-memory in bootstrap only. | module repository interfaces |
 | `app-bootstrap` | Composition root: loads config, wires modules, exposes the REST endpoints. | all backend modules |
-| `ui-web` | Responsive web app / PWA. Talks to the backend over REST only; no backend code dependency. | `api-contract` only |
+| `ui-web` | Responsive web app (plain HTML/CSS/JS). Talks to the backend over REST only; no backend code dependency. | `api-contract` only |
 | `infra` | Kubernetes manifests / deployment config for the homelab cluster. | nothing (deploys artifacts) |
 
 Notes on the table:
@@ -62,9 +64,9 @@ Backend is **Spring Boot**. "Built" means it exists and is verified in the code;
 |---|---|
 | Language / runtime | Java 21 (LTS) |
 | Framework | Spring Boot 3.x |
-| Build tool | **Maven** multi-module build (`backend/pom.xml`); each logical module is a Maven module. Built. |
+| Build tool | **Maven** multi-module build (`pom.xml` at the repo root); each logical module is a Maven module. Built. |
 | REST | Spring Web (MVC). Built. |
-| API contract | Hand-written OpenAPI 3 in `api-contract/openapi.yaml`; the UI's TypeScript types are generated from it (`npm run gen:api`). `ApiContractTest` checks the live API against it. Built. Server interfaces are not generated. |
+| API contract | Hand-written OpenAPI 3 in `api-contract/openapi.yaml`; the UI's `js/api.js` client is written by hand against it. `ApiContractTest` checks the live API against it. Built. Server interfaces are not generated. |
 | Validation | Jakarta Bean Validation on requests, plus rules inside the modules. Built. |
 | Configuration and toggles | `@ConfigurationProperties` per module namespace, `@ConditionalOnProperty` / `@ConditionalOnExpression` to switch beans and controllers on/off, Spring profiles (`demo`). Built. |
 | Cross-module events | Spring `ApplicationEventPublisher` (in-process). Event types live in `shared-kernel`, so event consumers (e.g. social) depend only on the kernel. Built. |
@@ -83,19 +85,19 @@ Backend is **Spring Boot**. "Built" means it exists and is verified in the code;
 | Boundary enforcement | ArchUnit rules run in the `app-bootstrap` test phase: no access to another module's `internal` package, no cycles, modules do not depend on bootstrap or persistence, no module reaches into another module's internals. Built. |
 | Integration tests | `@SpringBootTest` + MockMvc end-to-end tests through the REST API in `app-bootstrap`. Built. Testcontainers for PostgreSQL is Planned with `persistence-rdbms`. |
 | API contract tests | `ApiContractTest` validates responses against the OpenAPI spec. Built. |
-| UI tests | Vitest for the timeline geometry helpers. Built. Component tests are Planned. |
+| UI tests | Node's built-in test runner for the timeline geometry helpers. Built. Component tests are Planned. |
 
 ### UI (`ui-web`)
 | Concern | Technology |
 |---|---|
-| Framework | Preact 11 + TypeScript (own ~60-line History-API router, no router library), built with Vite 6, delivered as a PWA (`vite-plugin-pwa`; the service worker never caches `/api`). Built. |
-| API access | Typed client over the types generated from `api-contract`; reads retry on network errors, writes never retry automatically. Built. |
+| Framework | None. Plain HTML, CSS and ES modules, hash routing, no bundler and no `npm install` (Node is only used for the dev server and tests). Isolated from the backend: deployed on its own, never bundled into the jar. Built. |
+| API access | Hand-written client (`js/api.js`) against `api-contract`; every POST carries an `Idempotency-Key`. Online only: no service worker or offline queue. Built. |
 | Hosting | Static files served by nginx in a separate container; nginx forwards `/api` to the backend, so the UI needs no CORS or backend address. Built (image build unverified, see README). |
 
 ### Packaging and infrastructure (`infra`)
 | Concern | Technology |
 |---|---|
-| Container images | Multi-stage Dockerfiles: `backend/Dockerfile` (Maven build, JRE 21, non-root) and `ui-web/Dockerfile` (Node build, unprivileged nginx). Written; not yet built (no Docker daemon was running). |
+| Container images | Multi-stage Dockerfiles: `day-ops-app/Dockerfile` (Maven build, JRE 21, non-root) and `ui-web/Dockerfile` (static files on unprivileged nginx, no build stage). Written; not yet built (no Docker daemon was running). |
 | Orchestration | Homelab Kubernetes cluster. |
 | Manifests | Kustomize: `infra/base` and `infra/overlays/homelab`. Config in a ConfigMap, the JWT secret in a Secret created by hand. Renders correctly with `kubectl kustomize`; not yet applied to a cluster. |
 | Health | Liveness and readiness probes mapped to Actuator endpoints. |
@@ -123,13 +125,13 @@ Backend is **Spring Boot**. "Built" means it exists and is verified in the code;
 16. **Timeline module**: computes goal status (On track / At risk / Behind / Done) from planned versus completed steps. The status rule is configuration, not hard-coded (e.g. thresholds). It exposes a read-only endpoint returning all visible members' goals with planned progress, actual progress and status for a date range, and it applies privacy filtering on the server side.
 17. **Authorization**: role-based access (parent, child, friend) enforced in the backend, not the UI. Privacy settings are applied on every read.
 18. **Child data protection**: minimal data collection for child profiles; design with child privacy rules (e.g. COPPA / GDPR-K) in mind.
-19. **Multi-platform UI**: a responsive web app / PWA is the default approach to cover phone, tablet and desktop.
+19. **Multi-platform UI**: a responsive web app is the default approach to cover phone, tablet and desktop.
 20. **Per-module testing**: every project has its own unit tests that run without other modules' implementations (using stubs/fakes of their interfaces). A small set of end-to-end tests runs against `app-bootstrap`.
 21. **Independent deployability readiness**: modules run in one deployable backend for the MVP, but boundaries are kept clean enough that a module (e.g. `ai-agent`) could later become its own service.
 
 ## Decisions made
 - Build: **Maven + Java 21** (Gradle was the earlier default; Maven chosen because it is what is installed).
-- Layout: **one repository, one project per module** (`day-ops/backend/<module>`, `day-ops/ui-web`, `day-ops/infra`, `day-ops/api-contract`).
+- Layout: **one repository, one project per module** (`day-ops/day-ops-<layer>` modules, `day-ops/ui-web`, `day-ops/infra`, `day-ops/api-contract`).
 - Module boundaries: one Maven project per module with a private `internal` package, enforced by ArchUnit. Separate `-api` / `-impl` projects were deferred; split only if boundaries get violated.
 - Login: username + password for adults, username + PIN for children (a parent creates the child profile). No email is collected.
 

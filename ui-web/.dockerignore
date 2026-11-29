@@ -1,2 +1,4 @@
 node_modules
-dist
+test
+dev-server.mjs
+package.json

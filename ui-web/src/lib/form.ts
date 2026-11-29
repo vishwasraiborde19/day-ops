@@ -1,1 +1,0 @@
-export type FormEvent = Event;

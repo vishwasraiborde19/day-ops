@@ -1,12 +1,7 @@
-# UI image. Build context is the ui-web/ folder:  docker build -t dayops-ui ui-web
-FROM node:22-alpine AS build
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
-COPY . .
-RUN npm run build
-
+# UI image: the static files behind nginx. No build stage. Build context is the ui-web/ folder:
+#   docker build -t dayops-ui ui-web
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist /usr/share/nginx/html
+COPY index.html styles.css icon.svg /usr/share/nginx/html/
+COPY js /usr/share/nginx/html/js
 EXPOSE 8080

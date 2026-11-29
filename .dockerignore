@@ -1,0 +1,9 @@
+**/target
+**/.idea
+**/*.iml
+ui-web
+.claude
+.git
+requirements
+infra
+*.log
