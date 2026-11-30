@@ -1,14 +1,16 @@
 spring:
   application:
     name: day-ops
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
   jackson:
+    use-jackson2-defaults: true    # read and write JSON as before the move to Jackson 3
     default-property-inclusion: non_null
 
 server:
   port: 8080
-  error:
-    include-message: never
-    include-stacktrace: never
 
 management:
   endpoints:

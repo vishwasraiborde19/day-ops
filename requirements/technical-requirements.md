@@ -53,7 +53,7 @@
 Notes on the table:
 - Repository **interfaces** are owned by the module that uses them (e.g. `planning` defines its own task repository interface). Persistence projects implement them. This is what lets the in-memory store be swapped for a relational DB without touching business logic.
 - The table is a starting point. Merge two projects if one turns out to be too thin; split one if it grows two reasons to change.
-- Language, build tool and layout are decided: Java 21, Maven, one repository with one project per module (see Technology stack and Decisions).
+- Language, build tool and layout are decided: Java 25, Maven, one repository with one project per module (see Technology stack and Decisions).
 
 ## Technology stack
 
@@ -62,8 +62,8 @@ Backend is **Spring Boot**. "Built" means it exists and is verified in the code;
 ### Backend
 | Concern | Technology |
 |---|---|
-| Language / runtime | Java 21 (LTS) |
-| Framework | Spring Boot 3.x |
+| Language / runtime | Java 25 (LTS) |
+| Framework | Spring Boot 4.x |
 | Build tool | **Maven** multi-module build (`pom.xml` at the repo root); each logical module is a Maven module. Built. |
 | REST | Spring Web (MVC). Built. |
 | API contract | Hand-written OpenAPI 3 in `api-contract/openapi.yaml`; the UI's `js/api.js` client is written by hand against it. `ApiContractTest` checks the live API against it. Built. Server interfaces are not generated. |
@@ -130,7 +130,7 @@ Backend is **Spring Boot**. "Built" means it exists and is verified in the code;
 21. **Independent deployability readiness**: modules run in one deployable backend for the MVP, but boundaries are kept clean enough that a module (e.g. `ai-agent`) could later become its own service.
 
 ## Decisions made
-- Build: **Maven + Java 21** (Gradle was the earlier default; Maven chosen because it is what is installed).
+- Build: **Maven + Java 25** (Gradle was the earlier default; Maven chosen because it is what is installed).
 - Layout: **one repository, one project per module** (`day-ops/day-ops-<layer>` modules, `day-ops/ui-web`, `day-ops/infra`, `day-ops/api-contract`).
 - Module boundaries: one Maven project per module with a private `internal` package, enforced by ArchUnit. Separate `-api` / `-impl` projects were deferred; split only if boundaries get violated.
 - Login: username + password for adults, username + PIN for children (a parent creates the child profile). No email is collected.

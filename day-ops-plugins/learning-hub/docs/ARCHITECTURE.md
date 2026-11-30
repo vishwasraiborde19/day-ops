@@ -99,7 +99,7 @@ Node, no build: one process, one URL, same origin as the API (so no CORS or prox
 | # | Component | Chosen | Alternatives |
 |---|---|---|---|
 | 1 | Web UI | Plain JS + CSS served by Spring Boot | Preact/React + Vite when screens multiply |
-| 2 | Backend | Spring Boot 3.4, Java 17, one jar | Quarkus; split into services |
+| 2 | Backend | Spring Boot 4.2, Java 25, one jar | Quarkus; split into services |
 | 3 | Database | H2 file for dev; PostgreSQL via `DB_URL` | MySQL, MongoDB |
 | 4 | Auth | Own JWT (HS256) | `platform-auth-service`, Keycloak |
 | 5 | Reminders | stored date only | scheduled job, `platform-messaging` event |

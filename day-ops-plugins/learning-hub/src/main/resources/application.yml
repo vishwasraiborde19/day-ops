@@ -1,6 +1,8 @@
 server:
   port: 8081
 spring:
+  jackson:
+    use-jackson2-defaults: true    # read and write JSON as before the move to Jackson 3
   application:
     name: learning-hub
   datasource:

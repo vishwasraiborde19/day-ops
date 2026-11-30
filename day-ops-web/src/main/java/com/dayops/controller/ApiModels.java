@@ -68,7 +68,7 @@ final class ApiModels {
                        @Min(1) @Max(1440) Integer estimateMinutes) {
     }
 
-    record AddStepsRequest(@NotEmpty @Valid List<StepRequest> steps) {
+    record AddStepsRequest(@NotEmpty List<@Valid StepRequest> steps) {
     }
 
     record ReorderRequest(@NotNull List<String> stepIds) {
@@ -97,7 +97,7 @@ final class ApiModels {
     record DraftsResponse(String source, List<DraftStepDto> drafts, String notice) {
     }
 
-    record AcceptDraftsRequest(@NotEmpty @Valid List<DraftStepDto> steps) {
+    record AcceptDraftsRequest(@NotEmpty List<@Valid DraftStepDto> steps) {
     }
 
     // ---- social

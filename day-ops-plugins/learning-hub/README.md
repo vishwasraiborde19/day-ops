@@ -8,7 +8,7 @@ take **notes**, mark topics **completed**, set a **reminder**. Built from the MV
 ## Run
 
 ```
-mvn spring-boot:run        # app and UI at http://localhost:8080  (Java 17+)
+mvn spring-boot:run        # app and UI at http://localhost:8080  (Java 25+)
 ```
 
 Another port: `SERVER_PORT=8090 mvn spring-boot:run`. Edit files in `src/main/resources/static/`, then reload the browser
